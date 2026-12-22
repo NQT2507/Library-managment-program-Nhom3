@@ -1,42 +1,102 @@
 import tkinter as tk
 from tkinter import ttk, messagebox
 import sqlite3
+import customtkinter as ctk
 import models
+from ui_theme import COLORS, FONTS
 
-class ReaderDashboard(tk.Frame):
+class ReaderDashboard(ctk.CTkFrame):
     def __init__(self, parent, controller, role=""):
-        super().__init__(parent)
+        super().__init__(parent, fg_color=COLORS["background"], corner_radius=0)
         self.controller = controller
         self.role = role
-        self.configure(bg="#f4f6f9")
 
         self.categories = models.get_categories()
         self.cat_options = ["Tất cả thể loại"] + [name for _, name in self.categories]
 
-        lbl_title = tk.Label(self, text="TRA CỨU DANH MỤC SÁCH (ĐỘC GIẢ)", 
-                             font=("Arial", 16, "bold"), bg="#f4f6f9", fg="#2c3e50")
-        lbl_title.pack(pady=15)
+        self.grid_columnconfigure(0, weight=0)
+        self.grid_columnconfigure(1, weight=1)
+        self.grid_rowconfigure(0, weight=1)
 
-        search_frame = tk.Frame(self, bg="#f4f6f9")
-        search_frame.pack(fill="x", padx=20, pady=10)
+        sidebar = ctk.CTkFrame(self, width=220, fg_color=COLORS["navy"], corner_radius=0)
+        sidebar.grid(row=0, column=0, sticky="ns")
+        ctk.CTkLabel(sidebar, text="LIBRARY", font=("Segoe UI", 18, "bold"),
+                     text_color="#ffffff").pack(padx=24, pady=(28, 4), anchor="w")
+        ctk.CTkLabel(sidebar, text="TRA CỨU SÁCH", font=("Segoe UI", 9, "bold"),
+                     text_color="#9fb2c3").pack(padx=24, pady=(0, 34), anchor="w")
+        ctk.CTkLabel(sidebar, text="ĐỘC GIẢ", width=80, height=28, corner_radius=14,
+                     fg_color="#31516d", text_color="#ffffff",
+                     font=("Segoe UI", 9, "bold")).pack(padx=24, pady=(0, 24), anchor="w")
+        ctk.CTkButton(sidebar, text="Đăng xuất", width=172, height=40, corner_radius=8,
+                      fg_color="#ffffff", hover_color="#e9eef4",
+                      text_color=COLORS["danger"],
+                      command=self.logout).pack(side="bottom", padx=24, pady=24)
 
-        tk.Label(search_frame, text="Từ khóa:", bg="#f4f6f9", font=("Arial", 10)).pack(side="left", padx=5)
-        self.ent_keyword = tk.Entry(search_frame, width=30, font=("Arial", 10))
-        self.ent_keyword.pack(side="left", padx=5)
+        content = ctk.CTkFrame(self, fg_color=COLORS["background"], corner_radius=0)
+        content.grid(row=0, column=1, sticky="nsew")
+        content.grid_columnconfigure(0, weight=1)
+        content.grid_rowconfigure(3, weight=1)
+        ctk.CTkLabel(content, text="Tra cứu sách", font=("Segoe UI", 22, "bold"),
+                     text_color=COLORS["navy"]).grid(row=0, column=0, sticky="w", padx=24, pady=(22, 12))
 
-        tk.Label(search_frame, text="Thể loại:", bg="#f4f6f9", font=("Arial", 10)).pack(side="left", padx=5)
-        self.cb_filter_cat = ttk.Combobox(search_frame, values=self.cat_options, width=22, state="readonly", font=("Arial", 10))
+        stats = ctk.CTkFrame(content, fg_color="transparent")
+        stats.grid(row=1, column=0, sticky="ew", padx=24, pady=(0, 16))
+        stats.grid_columnconfigure((0, 1, 2), weight=1, uniform="reader_stats")
+
+        conn = sqlite3.connect(models.DB_PATH)
+        cursor = conn.cursor()
+        try:
+            cursor.execute("SELECT COUNT(*) FROM books WHERE is_hidden=0")
+            visible_books = cursor.fetchone()[0]
+            cursor.execute("""
+                SELECT COUNT(*) FROM book_copies bc
+                JOIN books b ON b.id=bc.book_id
+                WHERE b.is_hidden=0 AND bc.status='available'
+            """)
+            available_copies = cursor.fetchone()[0]
+            cursor.execute("SELECT COUNT(*) FROM categories")
+            category_count = cursor.fetchone()[0]
+        finally:
+            conn.close()
+
+        for index, (label, value, accent) in enumerate([
+            ("Đầu sách", visible_books, COLORS["primary"]),
+            ("Bản sao khả dụng", available_copies, COLORS["success"]),
+            ("Thể loại", category_count, COLORS["warning"]),
+        ]):
+            card = ctk.CTkFrame(stats, height=82, fg_color=COLORS["surface"], corner_radius=12,
+                                border_width=1, border_color=COLORS["border"])
+            card.grid(row=0, column=index, sticky="ew", padx=(0 if index == 0 else 8, 8 if index < 2 else 0), ipady=6)
+            ctk.CTkFrame(card, width=5, fg_color=accent, corner_radius=3).place(x=14, y=16, relheight=0.55)
+            ctk.CTkLabel(card, text=str(value), font=("Segoe UI", 22, "bold"),
+                         text_color=COLORS["navy"]).place(x=34, y=12)
+            ctk.CTkLabel(card, text=label, font=("Segoe UI", 10),
+                         text_color=COLORS["muted"]).place(x=34, y=48)
+
+        search_frame = tk.Frame(content, bg=COLORS["surface"], highlightbackground=COLORS["border"], highlightthickness=1)
+        search_frame.grid(row=2, column=0, sticky="ew", padx=24, pady=(0, 18))
+
+        tk.Label(search_frame, text="Từ khóa", bg=COLORS["surface"], fg=COLORS["text"],
+                 font=FONTS["body_bold"]).grid(row=0, column=0, padx=(16, 8), pady=14, sticky="w")
+        self.ent_keyword = tk.Entry(search_frame, width=34, font=FONTS["body"], relief="solid", bd=1,
+                                    bg=COLORS["surface_alt"])
+        self.ent_keyword.grid(row=0, column=1, padx=(0, 18), pady=14)
+
+        tk.Label(search_frame, text="Thể loại", bg=COLORS["surface"], fg=COLORS["text"],
+                 font=FONTS["body_bold"]).grid(row=0, column=2, padx=(0, 8), pady=14, sticky="w")
+        self.cb_filter_cat = ttk.Combobox(search_frame, values=self.cat_options, width=24, state="readonly", font=FONTS["body"])
         self.cb_filter_cat.current(0)
-        self.cb_filter_cat.pack(side="left", padx=5)
+        self.cb_filter_cat.grid(row=0, column=3, padx=(0, 18), pady=14)
 
-        tk.Button(search_frame, text="Tìm Kiếm", bg="#2980b9", fg="white", font=("Arial", 10, "bold"), width=12, 
-                  command=self.search_books).pack(side="left", padx=10)
-        
-        tk.Button(search_frame, text="Đăng Xuất", bg="#e74c3c", fg="white", font=("Arial", 10, "bold"), width=10, 
-                  command=self.logout).pack(side="right", padx=5)
+        tk.Button(search_frame, text="Tìm kiếm", bg=COLORS["primary"], fg="#ffffff",
+                  activebackground=COLORS["primary_dark"], activeforeground="#ffffff",
+                  font=FONTS["body_bold"], relief="flat", cursor="hand2",
+                  command=self.search_books).grid(row=0, column=4, padx=(0, 16), pady=14, ipadx=18, ipady=6)
 
         columns = ("ID", "ISBN", "Tên sách", "Tác giả", "Thể loại", "Số bản còn sẵn")
-        self.tree = ttk.Treeview(self, columns=columns, show="headings", height=16)
+        table_card = tk.Frame(content, bg=COLORS["surface"], highlightbackground=COLORS["border"], highlightthickness=1)
+        table_card.grid(row=3, column=0, sticky="nsew", padx=24, pady=(0, 24))
+        self.tree = ttk.Treeview(table_card, columns=columns, show="headings", height=16)
 
         widths = [50, 100, 260, 160, 140, 110]
         for col, w in zip(columns, widths):
@@ -44,7 +104,7 @@ class ReaderDashboard(tk.Frame):
             anchor = "center" if col in ("ID", "ISBN", "Số bản còn sẵn") else "w"
             self.tree.column(col, width=w, anchor=anchor)
 
-        self.tree.pack(fill="both", expand=True, padx=20, pady=10)
+        self.tree.pack(fill="both", expand=True, padx=10, pady=10)
 
         self.search_books()
 
