@@ -4,7 +4,7 @@ from tkinter import messagebox
 import models
 from gui_librarian import LibrarianDashboard
 from gui_reader import ReaderDashboard
-from ui_theme import COLORS, FONTS, configure_styles
+from ui_theme import COLORS, FONTS, configure_styles, load_logo
 
 class AppController(ctk.CTk):
     def __init__(self):
@@ -87,6 +87,8 @@ class LoginFrame(ctk.CTkFrame):
         form = ctk.CTkFrame(card, width=390, fg_color="transparent")
         form.grid(row=0, column=0)
 
+        self.school_logo = load_logo("logo_school.png", (303, 54))
+        ctk.CTkLabel(form, text="", image=self.school_logo).pack(anchor="w", pady=(0, 26))
         ctk.CTkLabel(form, text="Chào mừng trở lại", font=("Segoe UI", 13),
                      text_color=COLORS["muted"]).pack(anchor="w")
         ctk.CTkLabel(form, text="Đăng nhập hệ thống", font=("Segoe UI", 26, "bold"),
