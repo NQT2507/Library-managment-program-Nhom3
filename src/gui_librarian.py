@@ -1,35 +1,92 @@
 import tkinter as tk
 from tkinter import ttk, messagebox, simpledialog
 import sqlite3
-from datetime import datetime, timedelta
+import customtkinter as ctk
+from datetime import datetime
 import models
+from ui_theme import COLORS, FONTS, load_logo
 
-class LibrarianDashboard(tk.Frame):
+# Màn hình nghiệp vụ dành cho thủ thư: sách, mượn/trả và quá hạn.
+class LibrarianDashboard(ctk.CTkFrame):
+    """Bảng nghiệp vụ quản lý sách, phiếu mượn/trả và sách quá hạn."""
+
     def __init__(self, parent, controller, role=""):
-        super().__init__(parent)
+        """Tạo thanh điều hướng, số liệu nhanh và ba tab nghiệp vụ."""
+        super().__init__(parent, fg_color=COLORS["background"], corner_radius=0)
         self.controller = controller
         self.role = role
-        self.configure(bg="#f4f6f9")
 
-        header_frame = tk.Frame(self, bg="#2c3e50", height=50)
-        header_frame.pack(fill="x")
-        
-        tk.Label(header_frame, text="HỆ THỐNG QUẢN LÝ THƯ VIỆN - PHÂN HỆ THỦ THƯ", 
-                 font=("Arial", 14, "bold"), bg="#2c3e50", fg="white").pack(side="left", padx=20, pady=12)
-        
-        tk.Button(header_frame, text="Đăng Xuất", bg="#e74c3c", fg="white", font=("Arial", 10, "bold"), 
-                  width=10, command=self.logout).pack(side="right", padx=20, pady=10)
+        self.grid_columnconfigure(0, weight=0)
+        self.grid_columnconfigure(1, weight=1)
+        self.grid_rowconfigure(0, weight=1)
 
-        self.notebook = ttk.Notebook(self)
-        self.notebook.pack(fill="both", expand=True, padx=15, pady=15)
+        sidebar = ctk.CTkFrame(self, width=220, fg_color=COLORS["navy"], corner_radius=0)
+        sidebar.grid(row=0, column=0, sticky="ns")
+        self.sidebar_logo = load_logo("logo_library.png", (176, 32))
+        logo_panel = ctk.CTkFrame(sidebar, width=188, height=48, fg_color="#ffffff", corner_radius=8)
+        logo_panel.pack(padx=16, pady=(22, 16))
+        logo_panel.pack_propagate(False)
+        ctk.CTkLabel(logo_panel, text="", image=self.sidebar_logo).place(relx=0.5, rely=0.5, anchor="center")
+        ctk.CTkLabel(sidebar, text="QUẢN LÝ THƯ VIỆN", font=("Segoe UI", 9, "bold"),
+                     text_color="#9fb2c3").pack(padx=24, pady=(0, 24), anchor="w")
+        ctk.CTkLabel(sidebar, text="THỦ THƯ", width=80, height=28, corner_radius=14,
+                     fg_color="#31516d", text_color="#ffffff",
+                     font=("Segoe UI", 9, "bold")).pack(padx=24, pady=(0, 24), anchor="w")
+        ctk.CTkButton(sidebar, text="Đăng xuất", width=172, height=40, corner_radius=8,
+                      fg_color="#ffffff", hover_color="#e9eef4",
+                      text_color=COLORS["danger"],
+                      command=self.logout).pack(side="bottom", padx=24, pady=24)
 
-        self.tab_books = tk.Frame(self.notebook, bg="#f4f6f9")
-        self.tab_borrow = tk.Frame(self.notebook, bg="#f4f6f9")
-        self.tab_overdue = tk.Frame(self.notebook, bg="#f4f6f9")
+        content = ctk.CTkFrame(self, fg_color=COLORS["background"], corner_radius=0)
+        content.grid(row=0, column=1, sticky="nsew")
+        content.grid_columnconfigure(0, weight=1)
+        content.grid_rowconfigure(2, weight=1)
+        ctk.CTkLabel(content, text="Bảng điều khiển", font=("Segoe UI", 22, "bold"),
+                     text_color=COLORS["navy"]).grid(row=0, column=0, sticky="w", padx=28, pady=(22, 12))
 
-        self.notebook.add(self.tab_books, text="  1. Quản Lý Sách & Bản Sao  ")
-        self.notebook.add(self.tab_borrow, text="  2. Lập Phiếu Mượn & Trả Sách  ")
-        self.notebook.add(self.tab_overdue, text="  3. Thống Kê Quá Hạn  ")
+        stats = ctk.CTkFrame(content, fg_color="transparent")
+        stats.grid(row=1, column=0, sticky="ew", padx=24, pady=(0, 16))
+        stats.grid_columnconfigure((0, 1, 2), weight=1, uniform="stats")
+
+        conn = sqlite3.connect(models.DB_PATH)
+        cursor = conn.cursor()
+        try:
+            cursor.execute("SELECT COUNT(*) FROM books WHERE is_hidden=0")
+            visible_books = cursor.fetchone()[0]
+            cursor.execute("SELECT COUNT(*) FROM book_copies WHERE status='available'")
+            available_copies = cursor.fetchone()[0]
+            cursor.execute("""
+                SELECT COUNT(*) FROM borrow_records
+                WHERE return_date IS NULL AND due_date < ?
+            """, (datetime.now().strftime("%Y-%m-%d"),))
+            overdue_count = cursor.fetchone()[0]
+        finally:
+            conn.close()
+
+        for index, (label, value, accent) in enumerate([
+            ("Đầu sách", visible_books, COLORS["primary"]),
+            ("Bản sao khả dụng", available_copies, COLORS["success"]),
+            ("Phiếu quá hạn", overdue_count, COLORS["danger"]),
+        ]):
+            card = ctk.CTkFrame(stats, height=82, fg_color=COLORS["surface"], corner_radius=12,
+                                border_width=1, border_color=COLORS["border"])
+            card.grid(row=0, column=index, sticky="ew", padx=(0 if index == 0 else 8, 8 if index < 2 else 0), ipady=6)
+            ctk.CTkFrame(card, width=5, fg_color=accent, corner_radius=3).place(x=14, y=16, relheight=0.55)
+            ctk.CTkLabel(card, text=str(value), font=("Segoe UI", 22, "bold"),
+                         text_color=COLORS["navy"]).place(x=34, y=12)
+            ctk.CTkLabel(card, text=label, font=("Segoe UI", 10),
+                         text_color=COLORS["muted"]).place(x=34, y=48)
+
+        self.notebook = ttk.Notebook(content)
+        self.notebook.grid(row=2, column=0, sticky="nsew", padx=24, pady=(0, 24))
+
+        self.tab_books = tk.Frame(self.notebook, bg=COLORS["background"])
+        self.tab_borrow = tk.Frame(self.notebook, bg=COLORS["background"])
+        self.tab_overdue = tk.Frame(self.notebook, bg=COLORS["background"])
+
+        self.notebook.add(self.tab_books, text="  Quản lý sách & bản sao  ")
+        self.notebook.add(self.tab_borrow, text="  Mượn & trả sách  ")
+        self.notebook.add(self.tab_overdue, text="  Thống kê quá hạn  ")
 
         self.setup_books_tab()
         self.setup_borrow_tab()
@@ -38,6 +95,7 @@ class LibrarianDashboard(tk.Frame):
         self.notebook.bind("<<NotebookTabChanged>>", self.on_tab_changed)
 
     def on_tab_changed(self, event):
+        """Tải lại dữ liệu của tab vừa được mở để luôn thấy thông tin mới."""
         selected_tab = self.notebook.index(self.notebook.select())
         if selected_tab == 0:
             self.load_books_data()
@@ -48,6 +106,7 @@ class LibrarianDashboard(tk.Frame):
             self.load_overdue_records()
 
     def setup_books_tab(self):
+        """Tạo form sách, các nút thao tác và bảng danh sách sách."""
         self.categories = models.get_categories()
         self.cat_map = {name: cid for cid, name in self.categories}
         self.selected_book_id = None
@@ -95,6 +154,7 @@ class LibrarianDashboard(tk.Frame):
         self.load_books_data()
 
     def load_books_data(self):
+        """Đọc sách cùng tổng/số bản còn sẵn rồi hiển thị trong bảng."""
         for item in self.tree_books.get_children():
             self.tree_books.delete(item)
         conn = sqlite3.connect(models.DB_PATH)
@@ -117,6 +177,7 @@ class LibrarianDashboard(tk.Frame):
             conn.close()
 
     def on_book_select(self, event):
+        """Chép dữ liệu của dòng đang chọn vào form để sửa."""
         selected = self.tree_books.focus()
         if not selected:
             return
@@ -130,6 +191,7 @@ class LibrarianDashboard(tk.Frame):
             self.cb_category.set(values[4])
 
     def add_book(self):
+        """Kiểm tra trường bắt buộc rồi thêm một đầu sách vào CSDL."""
         isbn = self.ent_isbn.get().strip()
         title = self.ent_title.get().strip()
         author = self.ent_author.get().strip()
@@ -151,6 +213,7 @@ class LibrarianDashboard(tk.Frame):
             conn.close()
 
     def edit_book(self):
+        """Cập nhật đầu sách đang chọn sau khi kiểm tra dữ liệu."""
         if not self.selected_book_id:
             messagebox.showwarning("Cảnh báo", "Vui lòng chọn một sách trên bảng!")
             return
@@ -174,6 +237,7 @@ class LibrarianDashboard(tk.Frame):
             conn.close()
 
     def toggle_hidden(self):
+        """Ẩn sách khỏi kết quả độc giả hoặc hiện lại sách đã ẩn."""
         if not self.selected_book_id:
             messagebox.showwarning("Cảnh báo", "Vui lòng chọn một sách trên bảng!")
             return
@@ -187,6 +251,7 @@ class LibrarianDashboard(tk.Frame):
             conn.close()
 
     def add_copies(self):
+        """Hỏi số lượng rồi thêm các bản sao mới ở trạng thái còn sẵn."""
         if not self.selected_book_id:
             messagebox.showwarning("Cảnh báo", "Vui lòng chọn đầu sách cần thêm bản sao!")
             return
@@ -204,12 +269,14 @@ class LibrarianDashboard(tk.Frame):
                 conn.close()
 
     def clear_book_form(self):
+        """Bỏ lựa chọn hiện tại và xóa nội dung các ô nhập sách."""
         self.selected_book_id = None
         self.ent_isbn.delete(0, 'end')
         self.ent_title.delete(0, 'end')
         self.ent_author.delete(0, 'end')
 
     def setup_borrow_tab(self):
+        """Tạo form lập phiếu, nút trả sách và bảng lịch sử mượn."""
         form_frame = tk.LabelFrame(self.tab_borrow, text=" Lập Phiếu Mượn Mới (FR05) ", font=("Arial", 10, "bold"), bg="#f4f6f9", fg="#2c3e50")
         form_frame.pack(fill="x", padx=15, pady=10)
 
@@ -252,6 +319,7 @@ class LibrarianDashboard(tk.Frame):
         self.load_borrow_records()
 
     def refresh_borrow_combos(self):
+        """Nạp lại độc giả và sách còn hiển thị vào hai danh sách chọn."""
         conn = sqlite3.connect(models.DB_PATH)
         cursor = conn.cursor()
         try:
@@ -276,6 +344,7 @@ class LibrarianDashboard(tk.Frame):
             conn.close()
 
     def create_borrow_record(self):
+        """Kiểm tra lựa chọn/số ngày rồi gọi nghiệp vụ mượn trong models."""
         reader_key = self.cb_readers.get()
         book_key = self.cb_borrow_books.get()
         days_str = self.ent_days.get().strip()
@@ -291,35 +360,16 @@ class LibrarianDashboard(tk.Frame):
         book_id = self.book_borrow_map[book_key]
         days = int(days_str)
 
-        conn = sqlite3.connect(models.DB_PATH)
-        cursor = conn.cursor()
         try:
-            cursor.execute("SELECT id FROM book_copies WHERE book_id=? AND status='available' LIMIT 1", (book_id,))
-            copy_row = cursor.fetchone()
-
-            if not copy_row:
-                messagebox.showerror("Hết sách (FR05)", "Đầu sách này hiện không còn bản sao khả dụng trong kho!")
-                return
-
-            copy_id = copy_row[0]
-            borrow_date = datetime.now().strftime("%Y-%m-%d")
-            due_date = (datetime.now() + timedelta(days=days)).strftime("%Y-%m-%d")
-
-            cursor.execute("""
-                INSERT INTO borrow_records (copy_id, reader_id, borrow_date, due_date, return_date)
-                VALUES (?, ?, ?, ?, NULL)
-            """, (copy_id, reader_id, borrow_date, due_date))
-
-            cursor.execute("UPDATE book_copies SET status='borrowed' WHERE id=?", (copy_id,))
-            conn.commit()
-
+            copy_id, due_date = models.create_borrow_record(reader_id, book_id, days)
             messagebox.showinfo("Thành công", f"Đã lập phiếu mượn thành công!\nMã bản sao: #{copy_id}\nHạn trả: {due_date}")
             self.refresh_borrow_combos()
             self.load_borrow_records()
-        finally:
-            conn.close()
+        except ValueError as exc:
+            messagebox.showerror("Hết sách (FR05)", str(exc))
 
     def load_borrow_records(self):
+        """Hiển thị lịch sử và xác định từng phiếu còn mượn hay quá hạn."""
         for item in self.tree_borrow.get_children():
             self.tree_borrow.delete(item)
 
@@ -350,6 +400,7 @@ class LibrarianDashboard(tk.Frame):
             conn.close()
 
     def return_book(self):
+        """Yêu cầu xác nhận rồi ghi nhận trả cho phiếu đang chọn."""
         selected = self.tree_borrow.focus()
         if not selected:
             messagebox.showwarning("Cảnh báo", "Vui lòng chọn một phiếu mượn trên bảng để trả sách!")
@@ -365,20 +416,16 @@ class LibrarianDashboard(tk.Frame):
             return
 
         if messagebox.askyesno("Xác nhận trả sách", f"Xác nhận độc giả trả bản sao #{copy_id} (Phiếu #{record_id})?"):
-            conn = sqlite3.connect(models.DB_PATH)
-            cursor = conn.cursor()
             try:
-                return_date = datetime.now().strftime("%Y-%m-%d")
-                cursor.execute("UPDATE borrow_records SET return_date=? WHERE id=?", (return_date, record_id))
-                cursor.execute("UPDATE book_copies SET status='available' WHERE id=?", (copy_id,))
-                conn.commit()
+                models.return_borrow_record(record_id)
                 messagebox.showinfo("Thành công", "Đã ghi nhận trả sách và cập nhật kho khả dụng!")
                 self.refresh_borrow_combos()
                 self.load_borrow_records()
-            finally:
-                conn.close()
+            except ValueError as exc:
+                messagebox.showerror("Lỗi", str(exc))
 
     def setup_overdue_tab(self):
+        """Tạo bảng thống kê các phiếu đang quá hạn."""
         top_frame = tk.Frame(self.tab_overdue, bg="#f4f6f9")
         top_frame.pack(fill="x", padx=15, pady=12)
 
@@ -400,6 +447,7 @@ class LibrarianDashboard(tk.Frame):
         self.load_overdue_records()
 
     def load_overdue_records(self):
+        """Tìm phiếu chưa trả quá hạn và tính số ngày trễ."""
         for item in self.tree_overdue.get_children():
             self.tree_overdue.delete(item)
 
@@ -427,6 +475,7 @@ class LibrarianDashboard(tk.Frame):
             conn.close()
 
     def logout(self):
+        """Hỏi xác nhận rồi quay về màn hình đăng nhập."""
         if messagebox.askyesno("Xác nhận", "Bạn có chắc chắn muốn đăng xuất không?"):
             self.destroy()
             self.controller.show_login_screen()
