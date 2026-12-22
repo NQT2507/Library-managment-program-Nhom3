@@ -30,8 +30,4 @@ pip install Pillow
 python src/main.py
 ```
 ## ghi chú
-Cá nhân sử dụng trợ lý AI claude để hỗ trợ rà soát cấu trúc mã nguồn, gợi ý bố cục giao diện Tkinter và chuẩn hóa tài liệu; sinh viên đã tự đọc hiểu, chạy kiểm thử thực tế và chịu trách nhiệm toàn bộ nội dung nộp.
-
-## Hướng dẫn đọc mã nguồn
-
-Xem [HUONG_DAN_DOC_CODE.md](HUONG_DAN_DOC_CODE.md) để hiểu cấu trúc file, các lớp/hàm và luồng chạy dành cho người mới bắt đầu.
+Cá nhân sử dụng trợ lý AI copilot để hỗ trợ rà soát cấu trúc mã nguồn, gợi ý bố cục giao diện Tkinter và chuẩn hóa tài liệu; sinh viên đã tự đọc hiểu, chạy kiểm thử thực tế và chịu trách nhiệm toàn bộ nội dung nộp.
