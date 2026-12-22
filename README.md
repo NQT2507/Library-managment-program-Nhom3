@@ -93,7 +93,6 @@ Các test dùng database tạm, kiểm tra đăng nhập, đăng ký độc gi�
 
 - [03_Design.md](03_Design.md) / [03_Design.pdf](03_Design.pdf): use case, ERD, luồng nghiệp vụ và mô tả giao diện.
 - [04_TestCases.md](04_TestCases.md): danh sách test case và kết quả mong đợi.
-- [HUONG_DAN_DOC_CODE.md](HUONG_DAN_DOC_CODE.md): giải thích mã nguồn dành cho người mới bắt đầu.
 - `src\main.py`: khởi động ứng dụng và đăng nhập.
 - `src\gui_librarian.py`, `src\gui_reader.py`: giao diện theo vai trò.
 - `src\models.py`: khởi tạo database, xác thực và nghiệp vụ.
@@ -103,4 +102,4 @@ Các test dùng database tạm, kiểm tra đăng nhập, đăng ký độc gi�
 
 ## Ghi chú về AI
 
-Cá nhân sử dụng trợ lý AI Claude để hỗ trợ rà soát cấu trúc mã nguồn, gợi ý bố cục giao diện Tkinter và chuẩn hóa tài liệu; sinh viên đã tự đọc hiểu, chạy kiểm thử thực tế và chịu trách nhiệm toàn bộ nội dung nộp.
+Cá nhân sử dụng trợ lý AI copilot để hỗ trợ rà soát cấu trúc mã nguồn, gợi ý bố cục giao diện Tkinter và chuẩn hóa tài liệu; sinh viên đã tự đọc hiểu, chạy kiểm thử thực tế và chịu trách nhiệm toàn bộ nội dung nộp.
