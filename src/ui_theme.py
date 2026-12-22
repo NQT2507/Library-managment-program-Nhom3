@@ -1,5 +1,11 @@
+import os
+
+import customtkinter as ctk
+from PIL import Image
 from tkinter import ttk
 
+
+PROJECT_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 COLORS = {
     "background": "#eef3f8",
@@ -16,6 +22,16 @@ COLORS = {
     "muted": "#64748b",
     "border": "#dbe3ec",
 }
+
+
+def load_logo(filename, size):
+    image_path = os.path.join(PROJECT_ROOT, "assets", filename)
+    return ctk.CTkImage(
+        light_image=Image.open(image_path),
+        dark_image=Image.open(image_path),
+        size=size,
+    )
+
 
 FONTS = {
     "title": ("Segoe UI", 22, "bold"),

@@ -3,7 +3,7 @@ from tkinter import ttk, messagebox
 import sqlite3
 import customtkinter as ctk
 import models
-from ui_theme import COLORS, FONTS
+from ui_theme import COLORS, FONTS, load_logo
 
 class ReaderDashboard(ctk.CTkFrame):
     def __init__(self, parent, controller, role=""):
@@ -20,10 +20,13 @@ class ReaderDashboard(ctk.CTkFrame):
 
         sidebar = ctk.CTkFrame(self, width=220, fg_color=COLORS["navy"], corner_radius=0)
         sidebar.grid(row=0, column=0, sticky="ns")
-        ctk.CTkLabel(sidebar, text="LIBRARY", font=("Segoe UI", 18, "bold"),
-                     text_color="#ffffff").pack(padx=24, pady=(28, 4), anchor="w")
+        self.sidebar_logo = load_logo("logo_library.png", (176, 32))
+        logo_panel = ctk.CTkFrame(sidebar, width=188, height=48, fg_color="#ffffff", corner_radius=8)
+        logo_panel.pack(padx=16, pady=(22, 16))
+        logo_panel.pack_propagate(False)
+        ctk.CTkLabel(logo_panel, text="", image=self.sidebar_logo).place(relx=0.5, rely=0.5, anchor="center")
         ctk.CTkLabel(sidebar, text="TRA CỨU SÁCH", font=("Segoe UI", 9, "bold"),
-                     text_color="#9fb2c3").pack(padx=24, pady=(0, 34), anchor="w")
+                     text_color="#9fb2c3").pack(padx=24, pady=(0, 24), anchor="w")
         ctk.CTkLabel(sidebar, text="ĐỘC GIẢ", width=80, height=28, corner_radius=14,
                      fg_color="#31516d", text_color="#ffffff",
                      font=("Segoe UI", 9, "bold")).pack(padx=24, pady=(0, 24), anchor="w")
