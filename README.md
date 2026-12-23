@@ -26,29 +26,6 @@
 - SQLite cho lưu trữ dữ liệu
 - Pillow để tải ảnh/logo giao diện
 
-## Cài đặt và chạy trên Windows
-
-Mở PowerShell tại nơi muốn lưu dự án:
-
-```powershell
-git clone https://github.com/NQT2507/Library-managment-program-Nhom3.git
-cd Library-managment-program-Nhom3
-py -m venv .venv
-.\.venv\Scripts\Activate.ps1
-python -m pip install --upgrade pip
-python -m pip install customtkinter Pillow
-python src\main.py
-```
-
-Nếu PowerShell chặn việc kích hoạt môi trường ảo, có thể gọi Python trong môi trường ảo trực tiếp:
-
-```powershell
-.\.venv\Scripts\python.exe -m pip install customtkinter Pillow
-.\.venv\Scripts\python.exe src\main.py
-```
-
-Chạy `python src\main.py` từ thư mục gốc của dự án. Ứng dụng tự tạo `database\library.db`, các bảng cần thiết, tài khoản mẫu và dữ liệu demo khi khởi động lần đầu.
-
 ## Tài khoản demo
 
 | Tên đăng nhập | Mật khẩu | Vai trò |
