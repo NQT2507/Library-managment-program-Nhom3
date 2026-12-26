@@ -1,4 +1,3 @@
-
 # Ứng dụng quản lý thư viện
 
 Ứng dụng desktop quản lý đầu sách, bản sao và quy trình mượn/trả. Dự án học tập được xây dựng bằng Python, CustomTkinter và SQLite.
@@ -25,6 +24,38 @@
 - CustomTkinter và Tkinter cho giao diện
 - SQLite cho lưu trữ dữ liệu
 - Pillow để tải ảnh/logo giao diện
+
+## Cài đặt
+
+1. Cài đặt Python 3.10 trở lên và Git.
+2. Tải mã nguồn và di chuyển vào thư mục dự án:
+
+```powershell
+git clone https://github.com/NQT2507/Library-managment-program-Nhom3.git
+cd Library-managment-program-Nhom3
+```
+
+3. Tạo môi trường ảo và kích hoạt:
+
+```powershell
+python -m venv .venv
+.venv\Scripts\Activate.ps1
+```
+
+4. Cài đặt thư viện cần thiết:
+
+```powershell
+python -m pip install --upgrade pip
+pip install customtkinter Pillow
+```
+
+5. Khởi chạy ứng dụng:
+
+```powershell
+python src/main.py
+```
+
+Lần chạy đầu tiên, ứng dụng tự tạo `database/library.db` cùng dữ liệu mẫu nếu cơ sở dữ liệu chưa tồn tại. Lưu ý: trên Windows, có thể cần cho phép chạy script để kích hoạt môi trường ảo bằng lệnh `Set-ExecutionPolicy -Scope Process RemoteSigned`.
 
 ## Tài khoản demo
 
