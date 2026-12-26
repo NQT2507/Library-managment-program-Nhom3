@@ -35,27 +35,20 @@ git clone https://github.com/NQT2507/Library-managment-program-Nhom3.git
 cd Library-managment-program-Nhom3
 ```
 
-3. Tạo môi trường ảo và kích hoạt:
-
-```powershell
-python -m venv .venv
-.venv\Scripts\Activate.ps1
-```
-
-4. Cài đặt thư viện cần thiết:
+3. Cài đặt thư viện cần thiết:
 
 ```powershell
 python -m pip install --upgrade pip
 pip install customtkinter Pillow
 ```
 
-5. Khởi chạy ứng dụng:
+4. Khởi chạy ứng dụng:
 
 ```powershell
 python src/main.py
 ```
 
-Lần chạy đầu tiên, ứng dụng tự tạo `database/library.db` cùng dữ liệu mẫu nếu cơ sở dữ liệu chưa tồn tại. Lưu ý: trên Windows, có thể cần cho phép chạy script để kích hoạt môi trường ảo bằng lệnh `Set-ExecutionPolicy -Scope Process RemoteSigned`.
+Lần chạy đầu tiên, ứng dụng tự tạo `database/library.db` cùng dữ liệu mẫu nếu cơ sở dữ liệu chưa tồn tại.
 
 ## Tài khoản demo
 
